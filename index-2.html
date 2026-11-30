@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>PARTHA F&O SCANNER</title>
+<style>
+:root{--bg:#08111f;--panel:#111d2e;--panel2:#16253a;--line:#24364e;--text:#edf4ff;--muted:#91a4bd;--green:#22c983;--red:#ff6576;--blue:#65a9ff;--amber:#ffbd59}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0a1728,#07101c 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2879e8,#23c98b);display:grid;place-items:center;font-weight:900;color:#061321}
+h1{font-size:18px;letter-spacing:.6px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.badge{font-size:11px;color:var(--amber);border:1px solid #6a512b;background:#342918;padding:6px 9px;border-radius:99px;white-space:nowrap}
+.notice{border:1px solid #654f2b;background:#2a2318;color:#f4d6a1;padding:11px 13px;border-radius:12px;font-size:12px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-height:90px}
+.card .label{font-size:11px;color:var(--muted)}.card .value{font-size:25px;font-weight:750;margin-top:8px}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;scrollbar-width:thin}
+.tab{border:1px solid var(--line);background:var(--panel);color:#cbd8e8;border-radius:10px;padding:10px 13px;white-space:nowrap;font-size:12px;cursor:pointer}
+.tab.active{background:#1b3b60;border-color:#397bc1;color:#fff}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:5px 0 12px;flex-wrap:wrap}
+.toolbar h2{font-size:16px;margin:0}.controls{display:flex;gap:8px;align-items:center}
+select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:12px}
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600;background:#0e1a2a}tr:last-child td{border-bottom:0}.symbol{font-weight:700}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;background:#183b31;color:#6de3ad}.pill.down{background:#43232d;color:#ff9ba7}.pill.wait{background:#40341f;color:#ffd18b}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.footer{color:var(--muted);font-size:11px;text-align:center;padding:18px 0}
+@media(max-width:760px){.wrap{padding:13px}.cards{grid-template-columns:repeat(2,1fr)}.card:last-child{grid-column:span 2}.top{align-items:flex-start}.badge{font-size:10px}.toolbar{align-items:flex-start}.controls{width:100%}.controls input{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">P</div><div><h1>PARTHA F&amp;O SCANNER</h1><div class="sub">NSE Futures &amp; Options • 5-minute scanner</div></div></div>
+  <div class="badge">● DEMO PREVIEW</div>
+</header>
+<div class="notice"><b>Demo preview:</b> இந்த version website design மட்டும். காட்டப்படும் stocks/prices sample data; இது live market signal அல்ல. Live scanning-க்கு market-data connection தேவை.</div>
+<section class="cards">
+  <div class="card"><div class="label">Bullish Momentum</div><div class="value green" id="bullCount">—</div></div>
+  <div class="card"><div class="label">Bearish Momentum</div><div class="value red" id="bearCount">—</div></div>
+  <div class="card"><div class="label">High Momentum</div><div class="value blue" id="highCount">—</div></div>
+  <div class="card"><div class="label">One-Side Rally</div><div class="value" id="rallyCount">—</div></div>
+  <div class="card"><div class="label">All F&amp;O Stocks</div><div class="value" id="allCount">—</div></div>
+</section>
+<nav class="tabs" id="tabs">
+ <button class="tab active" data-kind="bull">🟢 Bullish Momentum</button>
+ <button class="tab" data-kind="bear">🔴 Bearish Momentum</button>
+ <button class="tab" data-kind="high">⚡ High Momentum Stocks</button>
+ <button class="tab" data-kind="rally">🚀 One-Side Rally Stocks</button>
+ <button class="tab" data-kind="all">📊 All F&amp;O Stocks</button>
+</nav>
+<div class="toolbar"><h2 id="sectionTitle">Bullish Momentum</h2><div class="controls"><input id="search" placeholder="Search stock..." aria-label="Search stock"><select id="interval"><option>5-minute</option><option>1-minute</option><option>15-minute</option></select></div></div>
+<div class="tablebox"><div style="overflow-x:auto"><table><thead><tr><th>STOCK</th><th>PRICE*</th><th>CHANGE*</th><th>RSI*</th><th>VOLUME*</th><th>SCAN STATUS</th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty" hidden>No sample stocks in this section.</div></div>
+<div class="footer">PARTHA F&amp;O SCANNER • Sample interface only • Not investment advice</div>
+</div>
+<script>
+const sample=[
+ {s:"RELIANCE",p:"1,245.00",c:"+1.42%",r:64,v:"1.8×",kind:["bull","high"],status:"Bullish"},
+ {s:"HDFCBANK",p:"1,712.50",c:"+0.86%",r:62,v:"1.6×",kind:["bull"],status:"Bullish"},
+ {s:"ICICIBANK",p:"1,298.20",c:"-1.18%",r:36,v:"1.9×",kind:["bear","high"],status:"Bearish"},
+ {s:"SBIN",p:"842.10",c:"+2.35%",r:71,v:"2.4×",kind:["bull","high","rally"],status:"Strong uptrend"},
+ {s:"INFY",p:"1,560.00",c:"-1.76%",r:34,v:"1.7×",kind:["bear","high"],status:"Bearish"},
+ {s:"TATAMOTORS",p:"718.40",c:"+2.08%",r:69,v:"2.1×",kind:["bull","high","rally"],status:"Strong uptrend"},
+ {s:"AXISBANK",p:"1,095.30",c:"-0.92%",r:38,v:"1.5×",kind:["bear"],status:"Bearish"},
+ {s:"TCS",p:"3,420.00",c:"+0.31%",r:55,v:"1.1×",kind:["all"],status:"Watch"}
+];
+const titles={bull:"Bullish Momentum",bear:"Bearish Momentum",high:"High Momentum Stocks",rally:"One-Side Rally Stocks",all:"All F&O Stocks"};
+let current="bull";
+function render(){
+ const q=document.getElementById("search").value.trim().toUpperCase();
+ const list=sample.filter(x=>(current==="all"||x.kind.includes(current))&&x.s.includes(q));
+ document.getElementById("rows").innerHTML=list.map(x=>`<tr><td class="symbol">${x.s}</td><td>${x.p}</td><td class="${x.c.startsWith("+")?"green":"red"}">${x.c}</td><td>${x.r}</td><td>${x.v}</td><td><span class="pill ${x.status==="Bearish"?"down":x.status==="Watch"?"wait":""}">${x.status}</span></td></tr>`).join("");
+ document.getElementById("empty").hidden=list.length>0;
+ document.getElementById("sectionTitle").textContent=titles[current];
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");current=b.dataset.kind;render()}));
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("bullCount").textContent=sample.filter(x=>x.kind.includes("bull")).length;
+document.getElementById("bearCount").textContent=sample.filter(x=>x.kind.includes("bear")).length;
+document.getElementById("highCount").textContent=sample.filter(x=>x.kind.includes("high")).length;
+document.getElementById("rallyCount").textContent=sample.filter(x=>x.kind.includes("rally")).length;
+document.getElementById("allCount").textContent="—";
+render();
+</script>
+</body>
+</html>
