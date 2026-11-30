@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PARTHA F&amp;O SCANNER</title>
+<style>
+:root{--bg:#07111f;--panel:#101d2e;--panel2:#15243a;--text:#edf4ff;--muted:#9aabc2;--green:#23c483;--red:#ff667a;--blue:#58a6ff;--line:#263952}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#081525,#050b14);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{padding:22px 16px 18px;background:#0d1b2d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:.5px}.sub{color:var(--muted);font-size:12px;margin-top:6px}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.notice{background:#392d12;border:1px solid #79602a;color:#ffe4a3;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:16px}
+.controls{display:flex;gap:9px;margin-bottom:15px}.controls input{min-width:0;flex:1}.controls input,.controls select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}.tab{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 10px;color:var(--text);font-weight:700;text-align:left;font-size:13px}.tab.active{border-color:var(--blue);background:#142d49}.tab span{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:5px}
+h2{font-size:17px;margin:18px 0 10px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}.stat b{display:block;font-size:20px}.stat small{color:var(--muted);font-size:11px}
+.list{display:grid;gap:10px}.stock{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:8px}.symbol{font-weight:800;font-size:15px}.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#173d31;color:#7df0bd;height:max-content}.tag.down{background:#48212b;color:#ff9cac}.details{color:var(--muted);font-size:12px;line-height:1.6;margin-top:7px}.empty{color:var(--muted);background:var(--panel);border:1px dashed var(--line);padding:22px;text-align:center;border-radius:12px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:24px 10px 36px}
+@media(min-width:650px){.tabs{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">📈 PARTHA F&amp;O SCANNER</div><div class="sub">Intraday market watch • NSE F&amp;O</div></header>
+<main class="wrap">
+<div class="notice"><b>DEMO VERSION — NOT LIVE MARKET DATA.</b><br>Stocks shown below are sample placeholders for testing the page layout. Do not use them as trading signals. Live NSE data/API connection has not been configured.</div>
+<div class="controls">
+<input id="search" type="search" placeholder="Search stock symbol…" aria-label="Search stocks">
+<select id="timeframe" aria-label="Timeframe"><option>5 min</option><option>15 min</option><option>1 min</option></select>
+</div>
+<div class="summary">
+<div class="stat"><b id="total">0</b><small>Sample stocks</small></div>
+<div class="stat"><b style="color:var(--green)">Bullish</b><small>Demo category</small></div>
+<div class="stat"><b style="color:var(--red)">Bearish</b><small>Demo category</small></div>
+</div>
+<div class="tabs" id="tabs">
+<button class="tab active" data-category="bull">Bullish Momentum<span>Upward momentum</span></button>
+<button class="tab" data-category="bear">Bearish Momentum<span>Downward momentum</span></button>
+<button class="tab" data-category="high">High Momentum Stocks<span>Strong movement</span></button>
+<button class="tab" data-category="one">One-Side Rally Stocks<span>Sustained direction</span></button>
+<button class="tab" data-category="all">All F&amp;O Stocks<span>Full watchlist</span></button>
+</div>
+<h2 id="heading">Bullish Momentum</h2>
+<div class="list" id="list"></div>
+</main>
+<footer>PARTHA F&amp;O SCANNER • Demo interface only • Verify all market data independently.</footer>
+<script>
+const samples=[
+ {s:"DEMO-BULL-1",c:"bull",p:"+1.8%",v:"Above VWAP",e:"EMA 9 above EMA 21",r:"RSI 64",m:"Sample bullish setup"},
+ {s:"DEMO-BULL-2",c:"bull",p:"+1.2%",v:"Above VWAP",e:"EMA 9 above EMA 21",r:"RSI 61",m:"Sample bullish setup"},
+ {s:"DEMO-BEAR-1",c:"bear",p:"−1.6%",v:"Below VWAP",e:"EMA 9 below EMA 21",r:"RSI 36",m:"Sample bearish setup"},
+ {s:"DEMO-HIGH-1",c:"high",p:"+2.4%",v:"Strong volume (sample)",e:"Directional move",r:"Momentum: high",m:"Sample only"},
+ {s:"DEMO-RALLY-1",c:"one",p:"+3.1%",v:"Higher highs (sample)",e:"Sustained upward move",r:"Pullbacks: low",m:"Sample one-side rally"},
+ {s:"DEMO-FNO-1",c:"all",p:"—",v:"Market data not connected",e:"—",r:"—",m:"Placeholder F&O watchlist entry"}
+];
+const names={bull:"Bullish Momentum",bear:"Bearish Momentum",high:"High Momentum Stocks",one:"One-Side Rally Stocks",all:"All F&O Stocks"};
+let current="bull";
+function render(){
+ const q=document.getElementById("search").value.trim().toUpperCase();
+ const rows=samples.filter(x=>(current==="all"||x.c===current|| (current==="all"&&x.c==="all"))&&x.s.includes(q));
+ document.getElementById("heading").textContent=names[current];
+ document.getElementById("total").textContent=rows.length;
+ const list=document.getElementById("list");
+ list.innerHTML=rows.length?rows.map(x=>`<article class="stock"><div><div class="symbol">${x.s}</div><div class="details">${x.v}<br>${x.e}<br>${x.r}<br>${x.m}</div></div><div class="tag ${x.c==="bear"?"down":""}">${x.p}</div></article>`).join(""):'<div class="empty">No matching demo entries.</div>';
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");current=b.dataset.category;render()}));
+document.getElementById("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
